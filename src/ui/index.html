@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Office Assistant</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="m2 7 10 6 10-6"/></svg>
+      <h1>Office Assistant</h1>
+    </header>
+    <p id="state" aria-live="polite"></p>
+    <section id="challenge" hidden>
+      <p>Microsoft sign-in code</p>
+      <code id="code"></code>
+      <a href="https://microsoft.com/devicelogin" target="_blank" rel="noopener noreferrer">Open Microsoft sign-in</a>
+    </section>
+    <div class="actions">
+      <button id="provision" hidden>Set up with Microsoft</button>
+      <button id="consent" hidden>Connect Microsoft 365</button>
+      <a id="install" class="button" target="_blank" rel="noopener noreferrer" hidden>Add to Teams</a>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <dl id="socket" hidden>
+      <dt>Teams socket</dt><dd id="connected"></dd>
+      <dt>Last connected</dt><dd id="seen"></dd>
+    </dl>
+  </main>
+</body>
+</html>

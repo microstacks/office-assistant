@@ -1,12 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { PublicClientApplication } from "@azure/msal-node";
-import { data, readSettings, save } from "./config.mjs";
+import { CryptoProvider, PublicClientApplication } from "@azure/msal-node";
+import { data, readSettings, redirectUri, save } from "./config.mjs";
 
 const origin = "https://graph.microsoft.com";
-const scopes = [
+export const scopeNames = [
   "User.Read", "Mail.Read", "Mail.Send", "Calendars.ReadWrite", "Tasks.Read", "Files.Read",
-].map(scope => origin + "/" + scope);
+];
+const scopes = scopeNames.map(scope => origin + "/" + scope);
 
 async function auth({ persist = true } = {}) {
   const settings = await readSettings();
@@ -45,9 +46,18 @@ async function request(token, path, { query, body, headers = {}, fetcher = fetch
   return response.status === 202 || response.status === 204 ? {} : response.json();
 }
 
-export async function login(write) {
+export async function graphAuthorization(state) {
+  const { app } = await auth({ persist: false });
+  const { verifier, challenge } = await new CryptoProvider().generatePkceCodes();
+  const url = await app.getAuthCodeUrl({
+    scopes, redirectUri, state, codeChallenge: challenge, codeChallengeMethod: "S256",
+  });
+  return { url, verifier };
+}
+
+export async function completeGraphAuthorization(code, codeVerifier) {
   const { app, settings, path } = await auth({ persist: false });
-  const result = await app.acquireTokenByDeviceCode({ scopes, deviceCodeCallback: info => write(info.message) });
+  const result = await app.acquireTokenByCode({ scopes, redirectUri, code, codeVerifier });
   if (!result?.accessToken) throw new Error("Microsoft sign-in did not return a token");
   const profile = await request(result.accessToken, "", { query: { $select: "id" } });
   if (profile.id?.toLowerCase() !== settings.ownerObjectId || result.tenantId?.toLowerCase() !== settings.tenantId)

@@ -1,7 +1,7 @@
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 import { writeSettings } from "./config.mjs";
-import { login, executeApproved } from "./graph.mjs";
+import { executeApproved } from "./graph.mjs";
 import { readPending, decide } from "./outbox.mjs";
 
 try {
@@ -14,10 +14,6 @@ try {
     }
     await writeSettings(JSON.parse(input));
     console.log("Teams configuration stored in the private volume");
-  } else if (command === "login") {
-    if (!stdin.isTTY) throw new Error("Run Microsoft sign-in from an interactive local terminal");
-    await login(console.log);
-    console.log("Microsoft 365 connected for the configured employee");
   } else if (command === "review" || command === "reject") {
     if (!stdin.isTTY) throw new Error("Review requires an interactive local terminal");
     const expected = await readPending(id);
@@ -32,7 +28,7 @@ try {
     await decide(id, expected, command === "review", executeApproved);
     console.log(command === "review" ? "Microsoft Graph accepted the request" : "Request rejected");
   } else {
-    throw new Error("Usage: admin.mjs setup | login | review ID | reject ID");
+    throw new Error("Usage: admin.mjs setup | review ID | reject ID");
   }
 } catch (err) {
   console.error(err instanceof SyntaxError ? "Invalid JSON input" : err.message);

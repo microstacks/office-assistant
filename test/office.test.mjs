@@ -4,17 +4,34 @@ import { readFile } from "node:fs/promises";
 import { gatewayConfig, tools, validateSettings } from "../src/config.mjs";
 import { proposedAction, readOffice } from "../src/graph.mjs";
 import plugin from "../src/plugin/index.mjs";
+import { authorized } from "../src/socket.mjs";
+import { deviceChallenge } from "../src/provision.mjs";
 
 const example = JSON.parse(await readFile(new URL("../office.example.json", import.meta.url), "utf8"));
 
-test("only the configured employee can use the Teams bot", () => {
-  const config = gatewayConfig(validateSettings(example));
-  assert.deepEqual(config.channels.msteams.allowFrom, [example.ownerObjectId]);
-  assert.equal(config.channels.msteams.groupPolicy, "disabled");
+test("only the configured employee in a personal chat can use the Teams socket", () => {
+  const settings = validateSettings(example);
+  const message = {
+    conversation: { conversationType: "personal" },
+    channelData: { tenant: { id: settings.tenantId } },
+    from: { aadObjectId: settings.ownerObjectId },
+  };
+  assert.equal(authorized(message, settings), true);
+  assert.equal(authorized({ ...message, from: {} }, settings), false);
+  assert.equal(authorized({ ...message, channelData: {} }, settings), false);
+  assert.equal(authorized({ ...message, conversation: { conversationType: "groupChat" } }, settings), false);
+  const config = gatewayConfig();
+  assert.equal(config.gateway.bind, "loopback");
   assert.equal(config.gateway.controlUi.enabled, false);
   assert.equal(config.tools.elevated.enabled, false);
   assert.equal(JSON.stringify(config).includes(example.botClientSecret), false);
   assert.throws(() => validateSettings({ ...example, graphClientId: example.botClientId }));
+});
+
+test("only Microsoft device-login challenges are forwarded to the setup UI", () => {
+  assert.deepEqual(deviceChallenge("To sign in, open https://microsoft.com/devicelogin and enter the code WXYZ-1234 to authenticate."),
+    { url: "https://microsoft.com/devicelogin", code: "WXYZ-1234" });
+  assert.equal(deviceChallenge("https://microsoft.com.example/devicelogin enter the code WXYZ-1234"), null);
 });
 
 test("registered tools match the allowlist and do not execute writes", () => {

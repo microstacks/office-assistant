@@ -4,11 +4,11 @@
   "name": "office-assistant",
   "path": "/",
   "rank": 1,
-  "image": {"name": "office-assistant", "version": "dev"},
+  "image": {"name": "microstacks/office-assistant@sha256:8109f18b180a56dfa2dbd2aaba507272b39e40d7a84c5081f5f7ca1c7f6a21f9"},
   "command": ["node"],
   "args": ["/opt/office/start.mjs"],
   "env": [{"key": "com.microstacks.block.bind", "value": "true"}],
-  "endpoints": [{"port": 18789, "virtual": 80, "protocol": "tcp"}],
+  "endpoints": [{"port": 8787, "virtual": 80, "protocol": "tcp"}],
   "volumes": [{"type": "volume", "source": "office-assistant-state", "target": "/home/node/.openclaw"}],
   "mode": "relative",
   "health": {"disabled": true}

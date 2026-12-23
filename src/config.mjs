@@ -6,6 +6,9 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 export const home = join(homedir(), ".openclaw");
 export const data = join(home, "office");
 export const model = "qwen3:8b";
+export const origin = "http://localhost";
+export const redirectUri = origin + "/auth/callback";
+export const uuid = value => typeof value === "string" && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value);
 export const tools = [
   "office_inbox", "office_mail_search", "office_mail_read", "office_calendar", "office_todos",
   "office_files", "office_prepare_email", "office_prepare_meeting",
@@ -19,8 +22,8 @@ export async function save(path, value) {
 
 export function validateSettings(value) {
   const settings = {};
-  for (const key of ["tenantId", "botClientId", "graphClientId", "ownerObjectId"]) {
-    if (typeof value?.[key] !== "string" || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value[key]))
+  for (const key of ["tenantId", "botClientId", "graphClientId", "ownerObjectId", "teamsAppId"]) {
+    if (!uuid(value?.[key]))
       throw new Error(key + " must be a Microsoft Entra UUID");
     settings[key] = value[key].toLowerCase();
   }
@@ -40,26 +43,18 @@ export async function writeSettings(settings) {
   await writeFile(settingsPath, JSON.stringify(validateSettings(settings)) + "\n", { flag: "wx", mode: 0o600 });
 }
 
-export function gatewayConfig(settings) {
+export function gatewayConfig() {
   return {
     gateway: {
-      mode: "local", bind: "lan", port: 18789,
+      mode: "local", bind: "loopback", port: 18789,
       auth: { mode: "token" }, controlUi: { enabled: false },
+      http: { endpoints: { chatCompletions: { enabled: true } } },
     },
-    channels: {
-      msteams: {
-        enabled: true, tenantId: settings.tenantId,
-        dmPolicy: "allowlist", allowFrom: [settings.ownerObjectId], groupPolicy: "disabled",
-        webhook: { path: "/api/messages" },
-        accounts: { default: { appId: settings.botClientId } },
-      },
-    },
-    bindings: [{ agentId: "main", match: { channel: "msteams", accountId: "default" } }],
     session: { dmScope: "per-channel-peer" },
     plugins: {
-      allow: ["msteams", "ollama", "office-graph"],
-      load: { paths: ["/opt/office/node_modules/@openclaw/msteams", "/opt/office/plugin"] },
-      entries: { msteams: { enabled: true }, "office-graph": { enabled: true } },
+      allow: ["ollama", "office-graph"],
+      load: { paths: ["/opt/office/plugin"] },
+      entries: { "office-graph": { enabled: true } },
     },
     agents: {
       defaults: {
