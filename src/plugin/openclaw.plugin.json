@@ -1,0 +1,6 @@
+{
+  "id": "office-graph",
+  "name": "Office Microsoft 365",
+  "description": "Delegated Microsoft 365 reads and locally approved write proposals",
+  "configSchema": {"type": "object", "properties": {}, "additionalProperties": false}
+}

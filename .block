@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "type": "component",
+  "name": "office-assistant",
+  "path": "/",
+  "rank": 1,
+  "image": {"name": "office-assistant", "version": "dev"},
+  "command": ["node"],
+  "args": ["/opt/office/start.mjs"],
+  "env": [{"key": "com.microstacks.block.bind", "value": "true"}],
+  "endpoints": [{"port": 18789, "virtual": 80, "protocol": "tcp"}],
+  "volumes": [{"type": "volume", "source": "office-assistant-state", "target": "/home/node/.openclaw"}],
+  "mode": "relative",
+  "health": {"disabled": true}
+}

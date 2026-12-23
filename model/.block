@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "type": "service",
+  "name": "model",
+  "path": "/model",
+  "rank": 2,
+  "image": {"name": "ollama/ollama", "version": "0.32.5"},
+  "command": ["/bin/sh"],
+  "args": ["-ec", "/bin/ollama serve & pid=$!; trap 'kill \"$pid\" 2>/dev/null || true' EXIT; trap 'exit 143' TERM INT; i=0; until OLLAMA_HOST=127.0.0.1:11434 /bin/ollama list >/dev/null 2>&1; do i=$((i+1)); [ \"$i\" -lt 60 ]; sleep 1; done; if ! OLLAMA_HOST=127.0.0.1:11434 /bin/ollama show qwen3:8b >/dev/null 2>&1; then OLLAMA_HOST=127.0.0.1:11434 /bin/ollama pull qwen3:8b; fi; wait \"$pid\""],
+  "env": [
+    {"key": "OLLAMA_HOST", "value": "0.0.0.0:11434"},
+    {"key": "OLLAMA_NO_CLOUD", "value": "1"},
+    {"key": "NVIDIA_VISIBLE_DEVICES", "value": ""}
+  ],
+  "endpoints": [{"port": 11434, "protocol": "tcp"}],
+  "volumes": [{"type": "volume", "source": "office-assistant-models", "target": "/root/.ollama"}],
+  "mode": "relative",
+  "health": {"disabled": true}
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "type": "gateway",
+  "image": {"name": "caddy", "version": "2"},
+  "command": ["/bin/sh"],
+  "args": ["-ec", "printf '%s\n' ':80 {' '  @teams {' '    method POST' '    path /api/messages' '  }' '  handle @teams {' '    reverse_proxy 127.0.0.1:80' '  }' '  handle {' '    respond 404' '  }' '}' | exec caddy run --config /dev/stdin --adapter caddyfile"],
+  "env": [{"key": "com.microstacks.block.bind", "value": "true"}],
+  "endpoints": [{"port": 80, "protocol": "tcp"}],
+  "mode": "relative",
+  "health": {"disabled": true}
+}

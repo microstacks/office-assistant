@@ -1,0 +1,14 @@
+{
+  "name": "office-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test"},
+  "dependencies": {
+    "@azure/msal-node": "7.2.5",
+    "@openclaw/msteams": "2026.12.11"
+  },
+  "overrides": {
+    "@microsoft/teams.apps": {"@azure/msal-node": "$@azure/msal-node"}
+  }
+}
